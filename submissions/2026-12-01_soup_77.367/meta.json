@@ -1,0 +1,27 @@
+{
+    "submitted":  "2026-12-01",
+    "online_mAP50":  77.367,
+    "local_mAP50":  0.859,
+    "version":  "soup",
+    "boxes":  188878,
+    "size_mb":  8.5,
+    "change":  "replace S3 with the S1+S3+T1 weight average (single 0.8187 vs 0.8160)",
+    "members":  [
+                    "F",
+                    "B",
+                    "H1",
+                    "D",
+                    "G",
+                    "S2",
+                    "SOUP"
+                ],
+    "iou_thr":  0.55,
+    "sha256_16":  "FEE584CEE92DF385",
+    "imgsz_map":  {
+                      "S2":  1280,
+                      "F":  1280,
+                      "B":  1280,
+                      "SOUP":  1280
+                  },
+    "note":  "local +1.01 -\u003e online +0.055; marginal transfer 5.4%"
+}
