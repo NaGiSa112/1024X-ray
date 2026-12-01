@@ -1,0 +1,287 @@
+{
+  "summary": {
+    "drinkbottle": {
+      "gt": 1479,
+      "matched": 1418,
+      "agree": 1404,
+      "disagree": 14,
+      "inconsistency_pct": 1.0
+    },
+    "glassbottle": {
+      "gt": 8736,
+      "matched": 8553,
+      "agree": 8536,
+      "disagree": 17,
+      "inconsistency_pct": 0.2
+    },
+    "knife": {
+      "gt": 384,
+      "matched": 379,
+      "agree": 378,
+      "disagree": 1,
+      "inconsistency_pct": 0.3
+    },
+    "laptop": {
+      "gt": 362,
+      "matched": 362,
+      "agree": 362,
+      "disagree": 0,
+      "inconsistency_pct": 0.0
+    },
+    "metalbottle": {
+      "gt": 1134,
+      "matched": 1133,
+      "agree": 1130,
+      "disagree": 3,
+      "inconsistency_pct": 0.3
+    },
+    "pressuretank": {
+      "gt": 670,
+      "matched": 654,
+      "agree": 633,
+      "disagree": 21,
+      "inconsistency_pct": 3.2
+    },
+    "tool": {
+      "gt": 126,
+      "matched": 115,
+      "agree": 114,
+      "disagree": 1,
+      "inconsistency_pct": 0.9
+    },
+    "umbrella": {
+      "gt": 573,
+      "matched": 565,
+      "agree": 564,
+      "disagree": 1,
+      "inconsistency_pct": 0.2
+    }
+  },
+  "confusions": {
+    "pressuretank->glassbottle": 13,
+    "drinkbottle->pressuretank": 10,
+    "glassbottle->metalbottle": 9,
+    "glassbottle->pressuretank": 5,
+    "drinkbottle->glassbottle": 4,
+    "pressuretank->drinkbottle": 4,
+    "pressuretank->metalbottle": 4,
+    "metalbottle->glassbottle": 3,
+    "glassbottle->drinkbottle": 2,
+    "glassbottle->tool": 1,
+    "umbrella->drinkbottle": 1,
+    "tool->knife": 1,
+    "knife->tool": 1
+  },
+  "examples": {
+    "glassbottle": [
+      {
+        "image": "01172",
+        "iou": 0.656,
+        "conf": 0.891,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          143,
+          100
+        ]
+      },
+      {
+        "image": "00165",
+        "iou": 0.705,
+        "conf": 0.888,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          71,
+          102
+        ]
+      },
+      {
+        "image": "00349",
+        "iou": 0.58,
+        "conf": 0.86,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          80,
+          141
+        ]
+      },
+      {
+        "image": "00907",
+        "iou": 0.507,
+        "conf": 0.676,
+        "pred": "tool",
+        "gt_box_size": [
+          63,
+          65
+        ]
+      },
+      {
+        "image": "04564",
+        "iou": 0.904,
+        "conf": 0.543,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          62,
+          78
+        ]
+      },
+      {
+        "image": "03564",
+        "iou": 0.817,
+        "conf": 0.532,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          184,
+          44
+        ]
+      },
+      {
+        "image": "01364",
+        "iou": 0.939,
+        "conf": 0.507,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          78,
+          142
+        ]
+      }
+    ],
+    "pressuretank": [
+      {
+        "image": "02801",
+        "iou": 0.942,
+        "conf": 0.928,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          102,
+          147
+        ]
+      },
+      {
+        "image": "03999",
+        "iou": 0.704,
+        "conf": 0.884,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          74,
+          44
+        ]
+      },
+      {
+        "image": "03799",
+        "iou": 0.716,
+        "conf": 0.798,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          29,
+          87
+        ]
+      },
+      {
+        "image": "01055",
+        "iou": 0.537,
+        "conf": 0.747,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          68,
+          92
+        ]
+      },
+      {
+        "image": "02279",
+        "iou": 0.792,
+        "conf": 0.607,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          35,
+          106
+        ]
+      },
+      {
+        "image": "03773",
+        "iou": 0.929,
+        "conf": 0.55,
+        "pred": "drinkbottle",
+        "gt_box_size": [
+          80,
+          145
+        ]
+      },
+      {
+        "image": "02515",
+        "iou": 0.891,
+        "conf": 0.547,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          55,
+          158
+        ]
+      },
+      {
+        "image": "04751",
+        "iou": 0.862,
+        "conf": 0.547,
+        "pred": "metalbottle",
+        "gt_box_size": [
+          49,
+          145
+        ]
+      }
+    ],
+    "umbrella": [
+      {
+        "image": "01393",
+        "iou": 0.62,
+        "conf": 0.665,
+        "pred": "drinkbottle",
+        "gt_box_size": [
+          70,
+          161
+        ]
+      }
+    ],
+    "drinkbottle": [
+      {
+        "image": "01684",
+        "iou": 0.637,
+        "conf": 0.933,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          175,
+          97
+        ]
+      },
+      {
+        "image": "02276",
+        "iou": 0.943,
+        "conf": 0.899,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          51,
+          61
+        ]
+      }
+    ],
+    "metalbottle": [
+      {
+        "image": "04760",
+        "iou": 0.893,
+        "conf": 0.89,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          62,
+          104
+        ]
+      },
+      {
+        "image": "04531",
+        "iou": 0.945,
+        "conf": 0.67,
+        "pred": "glassbottle",
+        "gt_box_size": [
+          58,
+          83
+        ]
+      }
+    ]
+  }
+}

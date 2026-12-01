@@ -1,0 +1,127 @@
+{
+  "counts": {
+    "degenerate_boxes": 0,
+    "extreme_aspect": 0,
+    "near_full_frame": 13,
+    "cross_class_overlap": 2,
+    "duplicate_boxes": 3,
+    "empty_label_files": 0,
+    "out_of_range": 0,
+    "missing_image": 0
+  },
+  "per_class_boxes": {
+    "metalbottle": 1134,
+    "glassbottle": 8736,
+    "drinkbottle": 1479,
+    "umbrella": 573,
+    "laptop": 362,
+    "pressuretank": 670,
+    "knife": 384,
+    "tool": 126
+  },
+  "removed_by_clean": 0,
+  "findings": {
+    "degenerate": [],
+    "aspect": [],
+    "full_frame": [
+      [
+        "00222",
+        "glassbottle",
+        91.3
+      ],
+      [
+        "00502",
+        "laptop",
+        88.9
+      ],
+      [
+        "00594",
+        "laptop",
+        90.5
+      ],
+      [
+        "00783",
+        "laptop",
+        86.2
+      ],
+      [
+        "01474",
+        "laptop",
+        89.3
+      ],
+      [
+        "01576",
+        "laptop",
+        93.3
+      ],
+      [
+        "02343",
+        "laptop",
+        91.1
+      ],
+      [
+        "03143",
+        "laptop",
+        89.8
+      ],
+      [
+        "03863",
+        "laptop",
+        89.4
+      ],
+      [
+        "04816",
+        "laptop",
+        95.2
+      ],
+      [
+        "05217",
+        "laptop",
+        88.8
+      ],
+      [
+        "05327",
+        "laptop",
+        89.8
+      ],
+      [
+        "05368",
+        "laptop",
+        87.8
+      ]
+    ],
+    "cross_overlap": [
+      [
+        "00165",
+        "metalbottle",
+        "glassbottle",
+        0.756
+      ],
+      [
+        "03999",
+        "glassbottle",
+        "pressuretank",
+        0.728
+      ]
+    ],
+    "dup_box": [
+      [
+        "04685",
+        "glassbottle",
+        0.956
+      ],
+      [
+        "04785",
+        "drinkbottle",
+        0.933
+      ],
+      [
+        "04787",
+        "glassbottle",
+        0.974
+      ]
+    ],
+    "empty": [],
+    "out_of_range": []
+  }
+}

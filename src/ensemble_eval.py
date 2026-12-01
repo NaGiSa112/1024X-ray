@@ -72,6 +72,22 @@ MODELS = {
     "S2": ROOT / "runs/first_test/S2_semi_hgnetv2/weights/best_map50.pt",
     "S3": ROOT / "runs/first_test/S3_semi_round2/weights/best_map50.pt",
     "S4": ROOT / "runs/first_test/S4_copypaste/weights/best_map50.pt",
+    "T1": ROOT / "runs/first_test/T1_1280/weights/best_map50.pt",
+    "S5": ROOT / "runs/first_test/S5_opixray/weights/best_map50.pt",
+    "S6": ROOT / "runs/first_test/S6_sixray/weights/best_map50.pt",
+    "S7": ROOT / "runs/first_test/S7_hixray/weights/best_map50.pt",
+    "S8": ROOT / "runs/first_test/S8_pidray/weights/best_map50.pt",
+    # YOLO11l: C3k2 + C2PSA attention blocks, no C2f -- a genuinely different inductive
+    # bias from every YOLOv8l member.  H1 (HGNetV2, the weakest member at 0.7566) gave
+    # the largest fusion contribution of any member (+1.15) purely because it was
+    # heterogeneous, so an architecture-level difference is the lever worth testing.
+    "Y11": ROOT / "runs/first_test/Y11_semi/weights/best_map50.pt",
+    "Y11B": ROOT / "runs/first_test/Y11_semi_b/weights/best_map50.pt",
+    "Y11X": ROOT / "runs/first_test/Y11X_semi/weights/best_map50.pt",
+    # SOUP: uniform weight average of S1, S3 and T1 -- same lineage, so the checkpoints are
+    # addable, and averaging lands on a flatter minimum (0.8187 vs 0.8160 for S3 alone at
+    # 1280+TTA, the first measurable gain in this project since the semi-supervised round).
+    "SOUP": ROOT / "weights/soup_S1S3T1.pt",
 }
 
 

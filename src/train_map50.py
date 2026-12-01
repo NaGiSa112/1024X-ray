@@ -95,6 +95,13 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mosaic", type=float, default=0.5)
     parser.add_argument("--mixup", type=float, default=0.05)
     parser.add_argument("--flipud", type=float, default=0.5)
+    parser.add_argument("--degrees", type=float, default=0.0,
+                        help="random rotation range in degrees; X-ray baggage arrives in "
+                             "arbitrary orientation, so 90 lets the model see rotated knives "
+                             "and umbrellas that never appear rotated in the source data")
+    parser.add_argument("--erasing", type=float, default=0.0,
+                        help="random erasing probability; simulates objects occluded by "
+                             "other items in the bag")
     parser.add_argument("--cls", type=float, default=0.5,
                         help="classification loss gain; the leaderboard metric is AP50, which "
                              "only rewards ranking, so a slightly higher value can help "
@@ -123,9 +130,12 @@ def training_config(args: argparse.Namespace) -> dict:
         raise ValueError("workers must be nonnegative; close-mosaic must be between zero and epochs")
     if not math.isfinite(args.warmup_epochs) or args.warmup_epochs < 0:
         raise ValueError("--warmup-epochs must be finite and nonnegative")
-    for name in ("scale", "mosaic", "mixup", "flipud"):
+    for name in ("scale", "mosaic", "mixup", "flipud", "erasing"):
         if not 0 <= getattr(args, name) <= 1:
             raise ValueError(f"--{name} must be between zero and one")
+    # degrees is an ANGLE, not a probability: ultralytics accepts 0-180
+    if not 0 <= args.degrees <= 180:
+        raise ValueError("--degrees must be between 0 and 180")
     for name in ("cls", "box"):
         value = getattr(args, name)
         if not math.isfinite(value) or value <= 0:
@@ -176,11 +186,12 @@ def training_config(args: argparse.Namespace) -> dict:
         "hsv_h": 0.0,
         "hsv_s": 0.0,
         "hsv_v": 0.15,
-        "degrees": 0.0,
+        "degrees": args.degrees,
         "translate": 0.1,
         "scale": args.scale,
         "fliplr": 0.5,
         "flipud": args.flipud,
+        "erasing": args.erasing,
         "mosaic": args.mosaic,
         "mixup": args.mixup,
         "copy_paste": 0.0,
