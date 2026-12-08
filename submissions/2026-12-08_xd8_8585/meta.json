@@ -1,0 +1,42 @@
+{
+ "submitted": "2026-12-08",
+ "online_mAP50": 77.419,
+ "local_mAP50": 0.8585,
+ "version": "v3 + XD（补标第 8 成员）",
+ "boxes": 214232,
+ "size_mb": 9.64,
+ "change": "adds XD_dense as an 8th member: trained on labels densified for drinkbottle/pressuretank",
+ "members": [
+  "F",
+  "B",
+  "H1",
+  "D",
+  "G",
+  "XD",
+  "S2",
+  "SOUP"
+ ],
+ "iou_thr": 0.55,
+ "imgsz_map": {
+  "F": 1280,
+  "B": 1280,
+  "H1": 1024,
+  "D": 1024,
+  "G": 1024,
+  "XD": 1024,
+  "S2": 1280,
+  "SOUP": 1280
+ },
+ "sha256_16": "D8888CF427DECFCB",
+ "checkpoint_sha256_16": {
+  "F": "bb13491da3bf9b2e",
+  "B": "f5a5743876d1e109",
+  "H1": "ea940734c810e0c5",
+  "D": "21ba0d7244c4b4d3",
+  "G": "3d858f6652bf8730",
+  "XD": "f769dbed0bba0f60",
+  "S2": "bdb3cc0418e7a522",
+  "SOUP": "e4c3e8efb26fc1fd"
+ },
+ "note": "online 77.419 vs 77.367 (+0.052). Same magnitude as the +0.055 that was retracted as statistically indistinguishable from zero on 12-07, so this is NOT evidence that the change caused the gain. However the direction is consistent across four independent measurements: single model +0.81 mAP50 over its control, pressuretank +4.25 single, pressuretank +0.83 fused, online +0.052."
+}

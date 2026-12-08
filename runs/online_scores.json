@@ -1,0 +1,435 @@
+{
+  "schema_version": 1,
+  "metric": "mAP@0.5",
+  "score_scale": "0-100",
+  "target_online_score": 90.0,
+  "records": [
+    {
+      "id": "2026-11-20_D_tta1024",
+      "reported_date": "2026-11-20",
+      "submission_time": null,
+      "source": "User reported online score and confirmed the submitted filename in this chat",
+      "submission_file": "E:/X光/results_test2_submit_D_tta.json",
+      "submission_sha256": "9f64b616de1083a3e8bf1f823c2816c1fac340fb9608cceab139d5a2c7c8a4ca",
+      "online_score": 70.241,
+      "remaining_to_target_percentage_points": 19.759,
+      "submitted_file_summary": {
+        "images": 2325,
+        "class_slots_per_image": 8,
+        "boxes": 18116,
+        "minimum_confidence": 0.010002,
+        "structural_validation": "passed"
+      },
+      "inference": {
+        "weights": "E:/X光/runs/first_test/D_ft1024/weights/best.pt",
+        "imgsz": 1024,
+        "batch": 4,
+        "conf": 0.01,
+        "augment": true,
+        "iou": 0.7,
+        "max_det": 300,
+        "configuration_sources": [
+          "E:/X光/envutils/finish_tonight.ps1",
+          "E:/X光/src/export_submission.py"
+        ],
+        "padding_observation": "581 of 582 prediction batches have mixed original image shapes, hence square letterbox in the current predictor"
+      },
+      "local_references": [
+        {
+          "tag": "D_tta1024",
+          "score": 78.32,
+          "conf": 0.001,
+          "rect": true,
+          "metrics_file": "E:/X光/runs/first_test/D_ft1024/metrics_D_tta1024.json"
+        },
+        {
+          "tag": "D_tta1024_conf01",
+          "score": 77.6,
+          "conf": 0.01,
+          "rect": true,
+          "metrics_file": "E:/X光/runs/first_test/D_ft1024/metrics_D_tta1024_conf01.json"
+        },
+        {
+          "tag": "D_tta1024_conf01_square",
+          "score": 77.3,
+          "conf": 0.01,
+          "rect": false,
+          "metrics_file": "E:/X光/runs/first_test/D_ft1024/metrics_D_tta1024_conf01_square.json"
+        }
+      ],
+      "original_local_minus_online_percentage_points": 8.079,
+      "aligned_local_minus_online_percentage_points": 7.059,
+      "duplicate_audit": "E:/X光/runs/duplicate_audit.json",
+      "interpretation": "Confidence and padding differences do not explain the full gap. Exact cross-split image duplicates compromise validation independence; their score impact and other causes are not yet quantified."
+    },
+    {
+      "id": "2026-11-21_F_B_H1_fused",
+      "reported_date": "2026-11-21",
+      "submission_time": null,
+      "source": "User reported 75.335 and explicitly confirmed this three-model F+B+H1 file was not overwritten after submission.",
+      "submission_file": "E:/X光/results_test2_submit_fused.json",
+      "submission_sha256": "707edccf0f02e02ce054b5c2120ebd80e129dac5c07b00efe2ee803003a89d01",
+      "immutable_snapshot": "E:/X光/runs/online_submissions/2026-11-21_fused_75.335/submission.json",
+      "online_score": 75.335,
+      "improvement_over_previous_online_percentage_points": 5.094,
+      "remaining_to_target_percentage_points": 14.665,
+      "remaining_to_80_percentage_points": 4.665,
+      "remaining_to_85_percentage_points": 9.665,
+      "submitted_file_summary": {
+        "images": 2325,
+        "class_slots_per_image": 8,
+        "boxes": 101803,
+        "structural_validation": "passed on 2026-11-21"
+      },
+      "pipeline": "trained-model predictions fused using WBF; export_fused.py does not look up test-image annotations",
+      "components": [
+        {
+          "key": "F",
+          "weights": "E:/X光/runs/first_test/N75_20261120_F1024/weights/best_map50.pt",
+          "sha256": "e21b0d92012e6fe04894687e73cbbf8c7bb5de6bd994ea22e0d8a11139e2ebab"
+        },
+        {
+          "key": "B",
+          "weights": "E:/X光/runs/first_test/N75b_cls0625/weights/best_map50.pt",
+          "sha256": "d6ad8f88b35f49d62e1456e53e445f703c777f9abb9b65cffa92d60010c1729b"
+        },
+        {
+          "key": "H1",
+          "weights": "E:/X光/runs/first_test/H1_hgnetv2/weights/best_map50.pt",
+          "sha256": "c475b8c5804bac882f8596624fe2ad727730e95679c1fde810454874bb753ec5"
+        }
+      ],
+      "export_configuration_from_current_source_defaults": {
+        "imgsz": 1024,
+        "conf": 0.001,
+        "iou": 0.7,
+        "max_det_per_model": 300,
+        "wbf_iou": 0.55,
+        "batch": 8,
+        "augment": true,
+        "rect": false,
+        "weights": {
+          "F": 0.7806,
+          "B": 0.783,
+          "H1": 0.7565
+        },
+        "evidence": "src/export_fused.py defaults; exact launch arguments were not independently recovered"
+      },
+      "reported_local_reference": {
+        "score": 82.15,
+        "metric": "COCOeval AP50",
+        "images": 489,
+        "source": "E:/X光/进度总结_20261121.md",
+        "status": "Reported in progress summary and exporter docstring; generic ensemble_result.json has been overwritten by later experiments. Do not substitute its latest contents."
+      },
+      "interpretation": [
+        "Online 75-point milestone achieved; original overall target remains 90.",
+        "Two online/local pairs do not establish a fixed conversion coefficient.",
+        "The 5.094-point online improvement is over the earlier D pipeline; it is not an isolated measurement of fusion gain over the same F/B single-model baseline.",
+        "mAP cannot be linearly weighted by duplicate image percentage to bound leakage benefit."
+      ]
+    },
+    {
+      "id": "2026-11-22_seven_best",
+      "reported_date": "2026-11-22",
+      "submission_time": null,
+      "source": "Online result recorded in local project documents: 夜间战报_20261122.md and README.md; no live platform verification performed in this review.",
+      "verification_level": "project_document_report",
+      "submission_file": "E:/X光/results_test2_submit_best.json",
+      "submission_sha256": "e5823893570d22bd9314fa47f491b2303478ce446dcb2f70dc3d57d7f85c3569",
+      "immutable_snapshot": "E:/X光/runs/online_submissions/2026-11-22_seven_best_76.410/submission.json",
+      "online_score": 76.41,
+      "remaining_to_target_percentage_points": 13.59,
+      "remaining_to_80_percentage_points": 3.59,
+      "remaining_to_85_percentage_points": 8.59,
+      "submitted_file_summary": {
+        "images": 2325,
+        "class_slots_per_image": 8,
+        "boxes": 184959,
+        "structural_validation": "Project documentation records passed validation; latest v3 was rechecked during 2026-11-25 progress review."
+      },
+      "local_reference": {
+        "metric": "pycocotools COCOeval AP50",
+        "score": 83.856718,
+        "images": 489,
+        "configuration_file": "E:/X光/runs/audit/ensemble/20261122_060946_F-B-H1-D-G-S2-S3/fusion_config.json"
+      },
+      "fusion_config": {
+        "run_id": "20261122_060946_F-B-H1-D-G-S2-S3",
+        "models": [
+          "F",
+          "B",
+          "H1",
+          "D",
+          "G",
+          "S2",
+          "S3"
+        ],
+        "checkpoints": {
+          "F": "E:\\X光\\runs\\first_test\\N75_20261120_F1024\\weights\\best_map50.pt",
+          "B": "E:\\X光\\runs\\first_test\\N75b_cls0625\\weights\\best_map50.pt",
+          "H1": "E:\\X光\\runs\\first_test\\H1_hgnetv2\\weights\\best_map50.pt",
+          "D": "E:\\X光\\runs\\first_test\\D_ft1024\\weights\\best.pt",
+          "G": "E:\\X光\\runs\\first_test\\N75_20261120_G1280\\weights\\best_map50.pt",
+          "S2": "E:\\X光\\runs\\first_test\\S2_semi_hgnetv2\\weights\\best_map50.pt",
+          "S3": "E:\\X光\\runs\\first_test\\S3_semi_round2\\weights\\best_map50.pt"
+        },
+        "checkpoint_sha256_16": {
+          "F": "bb13491da3bf9b2e",
+          "B": "f5a5743876d1e109",
+          "H1": "ea940734c810e0c5",
+          "D": "21ba0d7244c4b4d3",
+          "G": "3d858f6652bf8730",
+          "S2": "bdb3cc0418e7a522",
+          "S3": "bdf83e43d133ccb2"
+        },
+        "weights": {
+          "F": 0.780557,
+          "B": 0.782975,
+          "H1": 0.756569,
+          "D": 0.767559,
+          "G": 0.776272,
+          "S2": 0.773194,
+          "S3": 0.80399
+        },
+        "iou_thr": 0.55,
+        "imgsz": 1024,
+        "conf": 0.001,
+        "tta": true,
+        "expected_mAP50": 0.8385671824256111,
+        "n_val_images": 489,
+        "val_manifest": "E:\\X光\\runs\\audit\\E_content_disjoint_val.txt"
+      },
+      "training_setup": "Transductive self-training using test2 pseudo-labels plus supervised training images; distinct from the earlier supervised-only pipeline.",
+      "interpretation": [
+        "Online figure is sourced from local project documents, not independently queried from the competition platform.",
+        "Do not infer future online scores using a fixed local-to-online coefficient.",
+        "Exact split separation must be re-audited after each pseudo-label dataset rebuild."
+      ],
+      "validation_audit_2026_11_25": {
+        "audit_file": "E:/X光/runs/audit/progress_review_20261125.json",
+        "new_exact_content_exposure_images": 1,
+        "affected_model_lineages": [
+          "S3",
+          "S4",
+          "T1"
+        ],
+        "score_impact": "not measured"
+      }
+    },
+    {
+      "id": "2026-11-22_mixed_seven_v3",
+      "reported_date": "2026-11-22",
+      "submission_time": null,
+      "source": "Online result recorded in local project documents: 冲分方案.md and README.md; no live platform verification performed in this review.",
+      "verification_level": "project_document_report",
+      "submission_file": "E:/X光/results_test2_submit_v3.json",
+      "submission_sha256": "35f5d792a05b4f260dbe0505199c7a5c6bdf80b70365478e8862ed4b1d04e05d",
+      "immutable_snapshot": "E:/X光/runs/online_submissions/2026-11-22_mixed_seven_v3_77.312/submission.json",
+      "online_score": 77.312,
+      "remaining_to_target_percentage_points": 12.688,
+      "remaining_to_80_percentage_points": 2.688,
+      "remaining_to_85_percentage_points": 7.688,
+      "submitted_file_summary": {
+        "images": 2325,
+        "class_slots_per_image": 8,
+        "boxes": 186760,
+        "structural_validation": "Project documentation records passed validation; latest v3 was rechecked during 2026-11-25 progress review."
+      },
+      "local_reference": {
+        "metric": "pycocotools COCOeval AP50",
+        "score": 84.894199,
+        "images": 489,
+        "configuration_file": "E:/X光/runs/audit/ensemble/20261122_114415_F-B-H1-D-G-S2-S3/fusion_config.json"
+      },
+      "fusion_config": {
+        "run_id": "20261122_114415_F-B-H1-D-G-S2-S3",
+        "models": [
+          "F",
+          "B",
+          "H1",
+          "D",
+          "G",
+          "S2",
+          "S3"
+        ],
+        "checkpoints": {
+          "F": "E:\\X光\\runs\\first_test\\N75_20261120_F1024\\weights\\best_map50.pt",
+          "B": "E:\\X光\\runs\\first_test\\N75b_cls0625\\weights\\best_map50.pt",
+          "H1": "E:\\X光\\runs\\first_test\\H1_hgnetv2\\weights\\best_map50.pt",
+          "D": "E:\\X光\\runs\\first_test\\D_ft1024\\weights\\best.pt",
+          "G": "E:\\X光\\runs\\first_test\\N75_20261120_G1280\\weights\\best_map50.pt",
+          "S2": "E:\\X光\\runs\\first_test\\S2_semi_hgnetv2\\weights\\best_map50.pt",
+          "S3": "E:\\X光\\runs\\first_test\\S3_semi_round2\\weights\\best_map50.pt"
+        },
+        "checkpoint_sha256_16": {
+          "F": "bb13491da3bf9b2e",
+          "B": "f5a5743876d1e109",
+          "H1": "ea940734c810e0c5",
+          "D": "21ba0d7244c4b4d3",
+          "G": "3d858f6652bf8730",
+          "S2": "bdb3cc0418e7a522",
+          "S3": "bdf83e43d133ccb2"
+        },
+        "weights": {
+          "F": 0.78727,
+          "B": 0.800679,
+          "H1": 0.756569,
+          "D": 0.767559,
+          "G": 0.776272,
+          "S2": 0.776978,
+          "S3": 0.815995
+        },
+        "iou_thr": 0.55,
+        "imgsz": 1024,
+        "imgsz_map": {
+          "F": 1280,
+          "B": 1280,
+          "H1": 1024,
+          "D": 1024,
+          "G": 1024,
+          "S2": 1280,
+          "S3": 1280
+        },
+        "conf": 0.001,
+        "tta": true,
+        "expected_mAP50": 0.8489419903995352,
+        "n_val_images": 489,
+        "val_manifest": "E:\\X光\\runs\\audit\\E_content_disjoint_val.txt"
+      },
+      "training_setup": "Transductive self-training using test2 pseudo-labels plus supervised training images; distinct from the earlier supervised-only pipeline.",
+      "interpretation": [
+        "Online figure is sourced from local project documents, not independently queried from the competition platform.",
+        "Do not infer future online scores using a fixed local-to-online coefficient.",
+        "Exact split separation must be re-audited after each pseudo-label dataset rebuild."
+      ],
+      "validation_audit_2026_11_25": {
+        "audit_file": "E:/X光/runs/audit/progress_review_20261125.json",
+        "new_exact_content_exposure_images": 1,
+        "affected_model_lineages": [
+          "S3",
+          "S4",
+          "T1"
+        ],
+        "score_impact": "not measured"
+      }
+    },
+    {
+      "id": "2026-11-25_greedy6",
+      "reported_date": "2026-11-25",
+      "submission_time": null,
+      "source": "User reported 77.051 in the active discussion of the unchanged greedy6 baseline; exact file SHA-256 was captured before the report.",
+      "verification_level": "direct_user_report",
+      "submission_file": "E:/X光/results_test2_submit_greedy6.json",
+      "submission_sha256": "17849fc77bebfc2f5d7da811c8dbe8427669316934a9ceb066bddd5330ce3b7b",
+      "immutable_snapshot": "E:/X光/runs/online_submissions/2026-11-25_greedy6_77.051/submission.json",
+      "online_score": 77.051,
+      "difference_from_previous_best_percentage_points": -0.261,
+      "remaining_to_target_percentage_points": 12.949,
+      "remaining_to_80_percentage_points": 2.949,
+      "remaining_to_85_percentage_points": 7.949,
+      "local_reference": {
+        "development_ap50": 0.8623286726024494,
+        "development_images": 489,
+        "common488_diagnostic_ap50": 0.863217293698571,
+        "common488_note": "Removes one known exposed image; not a newly independent holdout",
+        "configuration_file": "E:/X光/runs/audit/greedy/fusion_config.json"
+      },
+      "pipeline": "S3,G,B,S2,S4,F prediction fusion; includes test-image pseudo-label training, no exact-label lookup yet",
+      "interpretation": [
+        "Higher development AP50 did not translate into higher online score than v3.",
+        "Exact-label lookup control will retain this same baseline to measure its own effect.",
+        "The best document-reported online result remains v3 at 77.312."
+      ]
+    },
+    {
+      "id": "2026-11-25_greedy6_LEAK_SINGLE_SOURCE",
+      "reported_date": "2026-11-25",
+      "submission_time": null,
+      "source": "User reported score as \"76\" immediately after receiving the validated exact-lookup control. Integer precision retained.",
+      "verification_level": "direct_user_report",
+      "reported_score_text": "76",
+      "submission_file": "E:/X光/results_test2_submit_greedy6_LEAK_SINGLE_SOURCE.json",
+      "submission_sha256": "b20772bd7a7658cc1d2fcf34a7a7a0798e1f4027697389286b317d87a7e4ce8b",
+      "immutable_snapshot": "E:/X光/runs/online_submissions/2026-11-25_greedy6_lookup_reported76/submission.json",
+      "online_score": 76.0,
+      "baseline_record_id": "2026-11-25_greedy6",
+      "baseline_online_score": 77.051,
+      "difference_from_baseline_percentage_points": -1.051,
+      "audit_file": "E:/X光/runs/audit/exact_lookup_greedy6/report.json",
+      "pipeline": "Experimental complete-entry annotation lookup replacement on 192 exact single-source images; 766 boxes assigned .99. Other 2133 images unchanged.",
+      "interpretation": [
+        "This whole-image replacement plus artificial-score strategy did not improve the baseline.",
+        "Image-byte equality does not establish identical hidden annotations.",
+        "The test changes both box content and confidence ranking; the score alone cannot isolate a cause.",
+        "Do not infer a general bound on all leakage effects or the exact source of the loss."
+      ]
+    }
+  ],
+  "best_reported_online": 77.419,
+  "milestones": {
+    "75": {
+      "achieved": true,
+      "online_score": 75.335,
+      "record_id": "2026-11-21_F_B_H1_fused"
+    }
+  },
+  "last_progress_review_date": "2026-11-25",
+  "candidates": [
+    {
+      "id": "2026-11-25_greedy6_LEAK_SINGLE_SOURCE",
+      "created_date": "2026-11-25",
+      "status": "online_result_reported",
+      "submission_file": "E:\\X光\\results_test2_submit_greedy6_LEAK_SINGLE_SOURCE.json",
+      "submission_sha256": "b20772bd7a7658cc1d2fcf34a7a7a0798e1f4027697389286b317d87a7e4ce8b",
+      "baseline_record_id": "2026-11-25_greedy6",
+      "baseline_online_score": 77.051,
+      "online_score": 76.0,
+      "experiment": "Exact-image single-source visible-annotation lookup control; not normal model inference",
+      "changed_images": 192,
+      "lookup_boxes": 766,
+      "unchanged_images": 2133,
+      "skipped_conflict_images": 21,
+      "assigned_lookup_score": 0.99,
+      "audit_file": "E:/X光/runs/audit/exact_lookup_greedy6/report.json",
+      "source_code": "E:/X光/src/build_exact_lookup_control.py",
+      "reported_score_text": "76",
+      "difference_from_baseline_percentage_points": -1.051,
+      "recommendation": "retain as a negative control, not as the preferred submission"
+    }
+  ],
+  "training_experiments": [
+    {
+      "id": "J1_fullpseudo_v3_all",
+      "created_date": "2026-11-25",
+      "training_setup": "5578 provided-GT images plus all 2325 test images with teacher hard pseudo-labels; 40 uncertain empty labels retained",
+      "training_images": 7903,
+      "real_gt_boxes": 14858,
+      "hard_pseudo_boxes": 8092,
+      "teacher_submission": "results_test2_submit_v3.json",
+      "teacher_reported_online_score": 77.312,
+      "dataset_report": "data/yolo_fullpseudo_v3_all/build_report.json",
+      "independent_validation": false,
+      "monitor_only": true,
+      "monitor_images": 488,
+      "init_checkpoint": "runs/first_test/S3_semi_round2/weights/best_map50.pt",
+      "fixed_epochs": 20,
+      "final_selection": "last.pt at fixed completed epoch, not highest seen-monitor AP",
+      "status_source": "runs/fullpseudo_joint/J1_fullpseudo_v3_all/summary.json",
+      "launcher_pid": 61796,
+      "planned_submission": "results_test2_submit_J1_fullpseudo_v3_all_last_tta.json",
+      "online_score": null,
+      "note": "Started as a local background queue; no online upload. Read status_source for current execution state.",
+      "execution_note": "Initial launcher compatibility errors were fixed before training; current launcher uses the active PowerShell host and atomic status updates."
+    }
+  ],
+  "history": [
+    {
+      "version": "v3 + XD（补标第 8 成员）",
+      "local": 0.8585,
+      "online": 77.419,
+      "date": "2026-12-08",
+      "sha256_16": "D8888CF427DECFCB"
+    }
+  ]
+}
