@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>X 光 tool 补标</title>
+<style>
+  :root{
+    --bg:#14161a; --panel:#1c2026; --line:#2b313a; --txt:#e6e9ee; --dim:#8b95a3;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.5 "Segoe UI",system-ui,sans-serif;display:flex;height:100vh;overflow:hidden}
+  #side{width:270px;flex:0 0 270px;background:var(--panel);border-right:1px solid var(--line);display:flex;flex-direction:column}
+  #side h1{font-size:14px;margin:0;padding:12px;border-bottom:1px solid var(--line);font-weight:600}
+  #prog{padding:10px 12px;border-bottom:1px solid var(--line);font-size:12px;color:var(--dim)}
+  #prog b{color:var(--txt);font-size:15px}
+  .bar{height:6px;background:#2b313a;border-radius:3px;overflow:hidden;margin-top:6px}
+  .bar>i{display:block;height:100%;background:linear-gradient(90deg,#3b82f6,#22d3ee);width:0}
+  #list{flex:1;overflow:auto;padding:6px;min-height:80px}
+  .item{padding:6px 8px;border-radius:6px;cursor:pointer;font-size:12px;color:var(--dim);display:flex;gap:6px;align-items:center}
+  .item:hover{background:#232830}
+  .item.active{background:#2a3a52;color:#fff}
+  .item.done{color:#6ee7a8}
+  .item .dot{width:6px;height:6px;border-radius:50%;background:#3b4250;flex:0 0 6px}
+  .item.done .dot{background:#22c55e}
+  .item.flag .dot{background:#f59e0b}
+  .item.flag{color:#fbbf24}
+  #boxwrap{border-top:1px solid var(--line);max-height:34vh;display:flex;flex-direction:column}
+  #boxwrap h2{font-size:12px;margin:0;padding:8px 12px;color:var(--dim);font-weight:600;border-bottom:1px solid var(--line)}
+  #boxlist{overflow:auto;padding:4px 6px}
+  .brow{display:flex;align-items:center;gap:6px;padding:3px 6px;border-radius:5px;font-size:12px;cursor:pointer}
+  .brow:hover{background:#232830}
+  .brow.sel{background:#2a3a52}
+  .brow .sw{width:9px;height:9px;border-radius:2px;flex:0 0 9px}
+  .brow .nm{flex:1;color:var(--txt)}
+  .brow .del{color:#f87171;cursor:pointer;font-weight:700;padding:0 4px}
+  .brow .del:hover{color:#fca5a5}
+  #main{flex:1;display:flex;flex-direction:column;min-width:0}
+  #top{padding:8px 12px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  #name{font-weight:600}
+  .tag{font-size:11px;padding:1px 6px;border-radius:10px;background:#2b313a;color:var(--dim)}
+  .tag.t2{background:#1e3a5f;color:#8ec5ff}
+  .tag.tr{background:#3f2d1e;color:#ffc17a}
+  #stage{flex:1;position:relative;overflow:auto;display:flex;align-items:center;justify-content:center;padding:10px}
+  canvas{background:#0b0d10;box-shadow:0 0 0 1px var(--line);cursor:crosshair;display:block}
+  #pal{padding:8px 12px;border-top:1px solid var(--line);display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .cls{font-size:12px;padding:3px 8px;border-radius:6px;background:#232830;cursor:pointer;border:1px solid transparent}
+  .cls.cur{border-color:#3b82f6;background:#22304a}
+  #bar{padding:8px 12px;border-top:1px solid var(--line);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  button{background:#2a3240;color:var(--txt);border:1px solid var(--line);border-radius:7px;padding:6px 12px;cursor:pointer;font-size:13px}
+  button:hover{background:#344052}
+  button.primary{background:#2563eb;border-color:#2563eb}
+  button.primary:hover{background:#1d4ed8}
+  button.warn{background:#7f1d1d;border-color:#991b1b}
+  #hint{margin-left:auto;color:var(--dim);font-size:12px}
+  #toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22c55e;color:#04210f;
+         padding:8px 16px;border-radius:8px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
+  kbd{background:#2b313a;border-radius:4px;padding:0 5px;font-size:11px;border:1px solid #3b4250}
+</style>
+</head>
+<body>
+<div id="side">
+  <h1>X 光 tool 补标</h1>
+  <div id="prog">
+    完成 <b id="doneN">0</b> / <span id="totalN">0</span>
+    <div class="bar"><i id="barFill"></i></div>
+    <div style="margin-top:6px">工具框合计 <b id="toolN">0</b> · 存疑 <b id="flagN">0</b></div>
+  </div>
+  <div id="list"></div>
+  <div id="boxwrap">
+    <h2>本图框列表（点 ✕ 可直接删除）</h2>
+    <div id="boxlist"></div>
+  </div>
+</div>
+
+<div id="main">
+  <div id="top">
+    <span id="name">—</span>
+    <span id="srctag" class="tag">—</span>
+    <span id="boxinfo" class="tag">0 框</span>
+    <span id="flagtag" class="tag" style="display:none;background:#78350f;color:#fde68a">存疑</span>
+    <span id="dirty" class="tag" style="display:none;background:#7c2d12;color:#fdba74">未保存</span>
+  </div>
+  <div id="stage"><canvas id="cv"></canvas></div>
+  <div id="pal"></div>
+  <div id="bar">
+    <button id="btnSave" class="primary">保存 <kbd>S</kbd></button>
+    <button id="btnPrev">← 上一张</button>
+    <button id="btnNext">下一张 →</button>
+    <button id="btnDone">标记完成 <kbd>D</kbd></button>
+    <button id="btnFlag" style="background:#78350f;border-color:#92400e;color:#fde68a">存疑 <kbd>F</kbd></button>
+    <button id="btnClear" class="warn">清空本图</button>
+    <span id="hint">拖拽画框 · 点击选中（同处多框可连点切换） · <kbd>Del</kbd> 删除 · 数字键切类别（7=工具） · F 存疑</span>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const COLORS = ["#4aa8ff","#4fd1c5","#ff6b6b","#f6ad55","#b794f6","#f687b3","#ffe23c","#63e6be"];
+const ZH = {
+  drinkbottle:"饮料瓶", glassbottle:"玻璃瓶", knife:"刀", laptop:"笔记本",
+  metalbottle:"金属瓶", pressuretank:"压力罐", tool:"工具", umbrella:"雨伞"
+};
+function zh(n){ return ZH[n] || n; }
+
+let state = {classes:[], images:[], progress:{done:0,total:0}};
+let idx = 0, img = null, boxes = [], curClass = 6, dirty = false;
+let drag = null, sel = -1;
+
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.style.opacity = 1;
+  clearTimeout(t._h); t._h = setTimeout(()=>t.style.opacity=0, 1300);
+}
+
+async function loadState(){
+  state = await (await fetch('/api/state')).json();
+  document.getElementById('totalN').textContent = state.progress.total;
+  const ti = state.classes.indexOf('tool');
+  if (ti >= 0) curClass = ti;
+  renderPalette(); renderList(); updateProgress();
+  if (state.images.length) goto(0);
+}
+
+function updateProgress(){
+  const done = state.images.filter(i=>i.done).length;
+  document.getElementById('doneN').textContent = done;
+  document.getElementById('toolN').textContent = state.images.reduce((a,i)=>a+(i.n_tool||0),0);
+  document.getElementById('flagN').textContent = state.images.filter(i=>i.flagged).length;
+  document.getElementById('barFill').style.width = (100*done/Math.max(1,state.images.length))+'%';
+}
+
+function renderList(){
+  const box = document.getElementById('list');
+  box.innerHTML = '';
+  state.images.forEach((im,i)=>{
+    const d = document.createElement('div');
+    d.className = 'item' + (i===idx?' active':'') + (im.done?' done':'') + (im.flagged?' flag':'');
+    d.innerHTML = `<span class="dot"></span><span>${im.name}</span>` + (im.flagged?`<span style="color:#f59e0b;font-size:11px">存疑</span>`:``);
+    d.onclick = ()=>goto(i);
+    box.appendChild(d);
+    if (i === idx) setTimeout(()=>d.scrollIntoView({block:'nearest'}), 0);
+  });
+}
+
+function renderPalette(){
+  const p = document.getElementById('pal');
+  p.innerHTML = '<span style="color:#8b95a3;font-size:12px">当前类别：</span>';
+  state.classes.forEach((c,i)=>{
+    const s = document.createElement('span');
+    s.className = 'cls' + (i===curClass?' cur':'');
+    s.style.color = COLORS[i%8];
+    s.textContent = `${i+1} ${zh(c)}`;
+    s.title = c;
+    s.onclick = ()=>{curClass=i; renderPalette();};
+    p.appendChild(s);
+  });
+}
+
+// The box list makes every box reachable even when it is completely covered by another
+// box on the canvas, which was the reason some existing boxes could not be deleted.
+function renderBoxList(){
+  const wrap = document.getElementById('boxlist');
+  wrap.innerHTML = '';
+  boxes.forEach((b,i)=>{
+    const row = document.createElement('div');
+    row.className = 'brow' + (i===sel?' sel':'');
+    row.innerHTML = `<span class="sw" style="background:${COLORS[b.c%8]}"></span>
+                     <span class="nm">${zh(state.classes[b.c]||b.c)}</span>
+                     <span class="del" title="删除此框">✕</span>`;
+    row.onclick = (e)=>{
+      if (e.target.classList.contains('del')){
+        boxes.splice(i,1); sel = -1; markDirty(); draw(); return;
+      }
+      sel = i; draw();
+    };
+    wrap.appendChild(row);
+  });
+  if (!boxes.length) wrap.innerHTML = '<div style="color:#8b95a3;font-size:12px;padding:4px 6px">本图没有框</div>';
+}
+
+function markDirty(v=true){
+  dirty = v;
+  document.getElementById('dirty').style.display = v?'inline-block':'none';
+}
+
+async function goto(i){
+  if (dirty && state.images[idx]) await save(false);
+  idx = Math.max(0, Math.min(state.images.length-1, i));
+  const im = state.images[idx];
+  const r = await (await fetch('/api/labels/'+encodeURIComponent(im.name))).json();
+  boxes = r.boxes;
+  document.getElementById('name').textContent = im.name;
+  const tag = document.getElementById('srctag');
+  tag.textContent = im.source==='test2' ? 'test2 无标注集' : im.source==='train' ? '训练集 漏标候选' : im.source;
+  tag.className = 'tag ' + (im.source==='test2'?'t2':im.source==='train'?'tr':'');
+  document.getElementById('flagtag').style.display = im.flagged ? 'inline-block' : 'none';
+  markDirty(false); sel = -1;
+  await loadImage(im.name);
+  renderList(); draw();
+}
+
+function loadImage(name){
+  return new Promise(res=>{
+    const i = new Image();
+    i.onload = ()=>{ img = i; fitCanvas(); res(); };
+    i.onerror = ()=>{ img = null; res(); };
+    i.src = '/images/'+encodeURIComponent(name);
+  });
+}
+
+function fitCanvas(){
+  if (!img) return;
+  const stage = document.getElementById('stage');
+  const maxW = Math.max(200, stage.clientWidth - 24);
+  const maxH = Math.max(200, stage.clientHeight - 24);
+  const s = Math.min(maxW/img.width, maxH/img.height, 2);
+  cv.width = Math.max(1, Math.round(img.width*s));
+  cv.height = Math.max(1, Math.round(img.height*s));
+}
+
+function draw(){
+  ctx.clearRect(0,0,cv.width,cv.height);
+  if (img) ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  boxes.forEach((b,i)=>{
+    const x = (b.cx-b.w/2)*cv.width, y = (b.cy-b.h/2)*cv.height;
+    const w = b.w*cv.width, h = b.h*cv.height;
+    const col = COLORS[b.c%8];
+    ctx.lineWidth = (i===sel)?3.5:1.8;
+    ctx.strokeStyle = col;
+    ctx.strokeRect(x,y,w,h);
+    if (i === sel){ ctx.fillStyle = col+'22'; ctx.fillRect(x,y,w,h); }
+    const label = zh(state.classes[b.c] || b.c);
+    ctx.font = 'bold 12px Segoe UI';
+    const tw = ctx.measureText(label).width;
+    ctx.fillStyle = col;
+    ctx.fillRect(x, Math.max(0,y-16), tw+8, 16);
+    ctx.fillStyle = '#101418';
+    ctx.fillText(label, x+4, Math.max(12,y-4));
+  });
+  if (drag){
+    ctx.setLineDash([5,4]); ctx.strokeStyle='#fff'; ctx.lineWidth=2;
+    ctx.strokeRect(drag.x0,drag.y0,drag.x1-drag.x0,drag.y1-drag.y0);
+    ctx.setLineDash([]);
+  }
+  document.getElementById('boxinfo').textContent = boxes.length+' 框';
+  renderBoxList();
+}
+
+// Convert a mouse event to canvas-buffer pixels.  The canvas may be displayed at a
+// different CSS size than its width/height attributes (flex layout, zoom), so the ratio
+// must be applied -- without it clicks land on the wrong box and deletion silently targets
+// the wrong element, which looked like "cannot delete this box".
+function pos(e){
+  const r = cv.getBoundingClientRect();
+  const sx = r.width  ? cv.width  / r.width  : 1;
+  const sy = r.height ? cv.height / r.height : 1;
+  return { x: (e.clientX - r.left) * sx, y: (e.clientY - r.top) * sy };
+}
+
+// all boxes under the cursor, topmost first
+function hits(p){
+  const out = [];
+  for (let i=boxes.length-1;i>=0;i--){
+    const b = boxes[i];
+    const x = (b.cx-b.w/2)*cv.width, y = (b.cy-b.h/2)*cv.height;
+    if (p.x>=x && p.x<=x+b.w*cv.width && p.y>=y && p.y<=y+b.h*cv.height) out.push(i);
+  }
+  return out;
+}
+
+cv.addEventListener('mousedown', e=>{
+  if (!img) return;
+  const p = pos(e);
+  const cand = hits(p);
+  if (cand.length && !e.shiftKey){
+    // clicking repeatedly at the same spot cycles through stacked boxes, so a box hidden
+    // under another one is still reachable
+    const at = cand.indexOf(sel);
+    sel = cand[(at+1) % cand.length];
+    draw(); return;
+  }
+  drag = {x0:p.x,y0:p.y,x1:p.x,y1:p.y};
+});
+
+cv.addEventListener('mousemove', e=>{
+  if (!drag) return;
+  const p = pos(e); drag.x1=p.x; drag.y1=p.y; draw();
+});
+
+cv.addEventListener('mouseup', e=>{
+  if (!drag || !img){ drag=null; return; }
+  const x0=Math.min(drag.x0,drag.x1), x1=Math.max(drag.x0,drag.x1);
+  const y0=Math.min(drag.y0,drag.y1), y1=Math.max(drag.y0,drag.y1);
+  drag=null;
+  if (x1-x0 < 6 || y1-y0 < 6){ draw(); return; }
+  boxes.push({c:curClass, cx:((x0+x1)/2)/cv.width, cy:((y0+y1)/2)/cv.height,
+              w:(x1-x0)/cv.width, h:(y1-y0)/cv.height});
+  sel = boxes.length-1;
+  markDirty(); draw();
+});
+
+async function save(notify=true){
+  if (!state.images[idx]) return;
+  const im = state.images[idx];
+  const r = await fetch('/api/labels/'+encodeURIComponent(im.name), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({boxes})
+  });
+  const j = await r.json();
+  if (j.ok){
+    markDirty(false);
+    im.n_boxes = j.saved;
+    im.n_tool = boxes.filter(b=>b.c===state.classes.indexOf('tool')).length;
+    updateProgress(); renderList();
+    if (notify) toast(`已保存 ${j.saved} 个框` + (j.dropped?`（丢弃 ${j.dropped} 个非法框）`:''));
+  } else toast('保存失败');
+}
+
+async function toggleDone(){
+  const im = state.images[idx];
+  if (!im) return;
+  if (dirty) await save(false);
+  im.done = !im.done;
+  await fetch('/api/done/'+encodeURIComponent(im.name), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({done: im.done})
+  });
+  updateProgress(); renderList();
+  toast(im.done?'已标记完成':'已取消完成');
+  if (im.done) goto(idx+1);
+}
+
+async function toggleFlag(){
+  const im = state.images[idx];
+  if (!im) return;
+  if (dirty) await save(false);
+  im.flagged = !im.flagged;
+  if (im.flagged) im.done = false;   // 存疑不算完成，避免漏进"已完成"
+  await fetch('/api/flag/'+encodeURIComponent(im.name), {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({flag: im.flagged})
+  });
+  if (im.flagged){
+    await fetch('/api/done/'+encodeURIComponent(im.name), {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({done:false})
+    });
+  }
+  document.getElementById('flagtag').style.display = im.flagged ? 'inline-block' : 'none';
+  updateProgress(); renderList();
+  toast(im.flagged ? '已标记存疑，稍后统一讨论' : '已取消存疑');
+  if (im.flagged) goto(idx+1);
+}
+
+document.getElementById('btnFlag').onclick = toggleFlag;
+document.getElementById('btnSave').onclick = ()=>save();
+document.getElementById('btnPrev').onclick = ()=>goto(idx-1);
+document.getElementById('btnNext').onclick = ()=>goto(idx+1);
+document.getElementById('btnDone').onclick = toggleDone;
+document.getElementById('btnClear').onclick = ()=>{
+  if (!confirm('清空本图所有框？（保存后生效）')) return;
+  boxes=[]; sel=-1; markDirty(); draw();
+};
+
+window.addEventListener('keydown', e=>{
+  if (e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA') return;
+  const k = e.key.toLowerCase();
+  if (k==='s'){ e.preventDefault(); save(); }
+  else if (k==='d'){ e.preventDefault(); toggleDone(); }
+  else if (k==='f'){ e.preventDefault(); toggleFlag(); }
+  else if (k==='arrowright'){ e.preventDefault(); goto(idx+1); }
+  else if (k==='arrowleft'){ e.preventDefault(); goto(idx-1); }
+  else if (k==='delete' || k==='backspace'){
+    if (sel>=0){ e.preventDefault(); boxes.splice(sel,1); sel=-1; markDirty(); draw(); }
+  }
+  else if (k==='tab'){
+    if (boxes.length){ e.preventDefault(); sel = (sel+1) % boxes.length; draw(); }
+  }
+  else if (/^[1-8]$/.test(k)){
+    const n = parseInt(k,10)-1;
+    if (n < state.classes.length){ curClass=n; renderPalette(); }
+  }
+});
+
+window.addEventListener('resize', ()=>{ fitCanvas(); draw(); });
+loadState();
+</script>
+</body>
+</html>

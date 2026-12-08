@@ -1,4 +1,4 @@
-﻿albucore==0.0.24
+albucore==0.0.24
 albumentations==2.0.8
 annotated-types==0.8.0
 anyio==4.16.0
@@ -52,3 +52,15 @@ ultralytics==8.4.216
 ultralytics-platform==0.1.119
 ultralytics-thop==2.2.5
 urllib3==2.8.0
+pycocotools==2.0.10
+paramiko==5.1.0
+
+# 安装说明（2026-12-08 补）
+# ---------------------------------------------------------------
+# 1) torch/torchvision 带 cu128 本地版本号，必须用 PyTorch 官方索引，否则 pip 找不到：
+#      pip install torch==2.11.0+cu128 torchvision==0.26.0+cu128 \
+#          --extra-index-url https://download.pytorch.org/whl/cu128
+# 2) 其余依赖：pip install -r requirements.txt
+# 3) 评测依赖 pycocotools（CExt 需编译器；Windows 上若失败可用
+#      pip install pycocotools-windows）
+# 4) 该环境实测于 Python 3.13.5 / torch 2.11.0+cu128 / ultralytics 8.4.216 / RTX 4090D

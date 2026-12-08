@@ -1,27 +1,34 @@
 {
-    "submitted":  "2026-12-01",
-    "online_mAP50":  77.367,
-    "local_mAP50":  0.859,
-    "version":  "soup",
-    "boxes":  188878,
-    "size_mb":  8.5,
-    "change":  "replace S3 with the S1+S3+T1 weight average (single 0.8187 vs 0.8160)",
-    "members":  [
-                    "F",
-                    "B",
-                    "H1",
-                    "D",
-                    "G",
-                    "S2",
-                    "SOUP"
-                ],
-    "iou_thr":  0.55,
-    "sha256_16":  "FEE584CEE92DF385",
-    "imgsz_map":  {
-                      "S2":  1280,
-                      "F":  1280,
-                      "B":  1280,
-                      "SOUP":  1280
-                  },
-    "note":  "local +1.01 -\u003e online +0.055; marginal transfer 5.4%"
+ "submitted": "2026-12-01",
+ "online_mAP50": 77.367,
+ "local_mAP50": 0.859,
+ "version": "soup",
+ "boxes": 188878,
+ "size_mb": 8.5,
+ "change": "replace S3 with the S1+S3+T1 weight average (single 0.8187 vs 0.8160)",
+ "members": [
+  "F",
+  "B",
+  "H1",
+  "D",
+  "G",
+  "S2",
+  "SOUP"
+ ],
+ "iou_thr": 0.55,
+ "sha256_16": "FEE584CEE92DF385",
+ "imgsz_map": {
+  "S2": 1280,
+  "F": 1280,
+  "B": 1280,
+  "SOUP": 1280
+ },
+ "note": "local 0.8489 -> 0.8590 (+1.01); online 77.312 -> 77.367 (+0.055). The two are NOT a transfer rate: paired 5-fold gives +0.17 +- 0.70 points, i.e. statistically indistinguishable from zero, and 90.7% of the gain comes from the tool class which has only 12 validation boxes. Treated as equal to 77.312.",
+ "statistics": {
+  "paired_5fold_delta_vs_v3": "+0.17 +- 0.70 points (8-class, iou55)",
+  "paired_5fold_delta_no_tool": "-0.05 +- 0.39 points",
+  "bootstrap_95ci_reviewer_r3": "[-0.31, +1.60], P(delta<=0)=0.18",
+  "tool_share_of_gain": "0.912 of 1.006 total = 90.7%",
+  "tool_val_boxes": 12
+ }
 }
