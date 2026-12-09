@@ -67,13 +67,12 @@ def iou(a, b) -> float:
     return inter / union if union > 0 else 0.0
 
 
-def predict(train_imgs: list[Path], conf: float) -> dict:
-    if PRED_CACHE.is_file():
-        print(f"using cached predictions {PRED_CACHE}")
-        return json.loads(PRED_CACHE.read_text(encoding="utf-8"))
+def predict(train_imgs: list[Path], conf: float, weights: Path, cache: Path) -> dict:
+    if cache.is_file():
+        print(f"using cached predictions {cache}")
+        return json.loads(cache.read_text(encoding="utf-8"))
     from ultralytics import YOLO
 
-    weights = ROOT / "weights" / "soup_S1S3T1.pt"
     print(f"predicting {len(train_imgs)} images with {weights.name} @1280 + TTA")
     model = YOLO(str(weights))
     names = list(model.names.values()) if isinstance(model.names, dict) else list(model.names)
@@ -97,9 +96,9 @@ def predict(train_imgs: list[Path], conf: float) -> dict:
                 out[p.stem] = recs
         if start % 800 == 0:
             print(f"  {start + len(chunk)}/{len(train_imgs)}", flush=True)
-    PRED_CACHE.parent.mkdir(parents=True, exist_ok=True)
-    PRED_CACHE.write_text(json.dumps(out), encoding="utf-8")
-    print(f"cached -> {PRED_CACHE}")
+    cache.parent.mkdir(parents=True, exist_ok=True)
+    cache.write_text(json.dumps(out), encoding="utf-8")
+    print(f"cached -> {cache}")
     return out
 
 
@@ -108,6 +107,12 @@ def main() -> int:
     ap.add_argument("--conf", type=float, default=0.6)
     ap.add_argument("--classes", default="drinkbottle,pressuretank",
                     help="comma separated classes to densify")
+    ap.add_argument("--weights", default="weights/soup_S1S3T1.pt",
+                    help="teacher checkpoint used to propose boxes")
+    ap.add_argument("--out", default="data/yolo_x_dense",
+                    help="output dataset directory")
+    ap.add_argument("--cache", default="runs/audit/gap_fill_preds.json",
+                    help="prediction cache file (reused when it exists)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -121,7 +126,11 @@ def main() -> int:
     global GAPPY
     GAPPY = {x.strip() for x in args.classes.split(",") if x.strip()}
     print(f"densifying: {sorted(GAPPY)}")
-    preds = predict(train_imgs, args.conf)
+    teacher = ROOT / args.weights
+    out_dir = ROOT / args.out
+    cache = ROOT / args.cache
+    print(f"teacher: {teacher}  ->  {cache}")
+    preds = predict(train_imgs, args.conf, teacher, cache)
 
     added = collections.Counter()
     touched = 0
@@ -163,8 +172,8 @@ def main() -> int:
         return 0
 
     # build the densified dataset as hard links + rewritten label files
-    out_img = OUT / "images" / "train"
-    out_lbl = OUT / "labels" / "train"
+    out_img = out_dir / "images" / "train"
+    out_lbl = out_dir / "labels" / "train"
     out_img.mkdir(parents=True, exist_ok=True)
     out_lbl.mkdir(parents=True, exist_ok=True)
     n = 0
@@ -182,20 +191,20 @@ def main() -> int:
             "\n".join(merged) + ("\n" if merged else ""), encoding="utf-8")
         n += 1
 
-    yaml_lines = [f"path: {OUT.as_posix()}",
+    yaml_lines = [f"path: {out_dir.as_posix()}",
                   f"train: {out_img.as_posix()}",
                   # yolo_x_semi has no val directory of its own; its validation split lives
                   # in yolo_semi2, which is what every run in this project has used
                   f"val: {(ROOT / 'data' / 'yolo_semi2' / 'images' / 'val').as_posix()}",
                   "nc: 8", "names:"]
     yaml_lines += [f"  {i}: {x}" for i, x in enumerate(CLASSES)]
-    (OUT / "data.yaml").write_text("\n".join(yaml_lines) + "\n", encoding="utf-8")
+    (out_dir / "data.yaml").write_text("\n".join(yaml_lines) + "\n", encoding="utf-8")
 
     meta = {"images": n, "touched": touched, "added": dict(added),
             "conf": args.conf, "classes": sorted(GAPPY)}
-    (OUT / "fill_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
-    print(f"\n-> {OUT}  ({n} images, {touched} relabelled)")
-    print(f"-> {OUT / 'data.yaml'}")
+    (out_dir / "fill_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    print(f"\n-> {out_dir}  ({n} images, {touched} relabelled)")
+    print(f"-> {out_dir / 'data.yaml'}")
     return 0
 
 

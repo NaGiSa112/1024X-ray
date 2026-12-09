@@ -1,6 +1,7 @@
 # ---- 数据与权重（体积大，不入库）----
 data/
 weights/
+weights
 deps/
 train.zip
 test2.zip
@@ -17,6 +18,7 @@ __pycache__/
 
 # ---- 训练产物（权重与逐轮可视化，体积大）----
 runs/**/weights/
+weights
 runs/**/*.pt
 runs/**/*.pth
 runs/**/predict*/

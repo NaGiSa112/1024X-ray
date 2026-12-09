@@ -95,6 +95,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--mosaic", type=float, default=0.5)
     parser.add_argument("--mixup", type=float, default=0.05)
     parser.add_argument("--flipud", type=float, default=0.5)
+    parser.add_argument("--fliplr", type=float, default=0.5)
     parser.add_argument("--degrees", type=float, default=0.0,
                         help="random rotation range in degrees; X-ray baggage arrives in "
                              "arbitrary orientation, so 90 lets the model see rotated knives "
@@ -116,6 +117,14 @@ def build_parser() -> argparse.ArgumentParser:
                              "run restarts the internal best-tracker from scratch, which "
                              "would let a WORSE epoch overwrite best_map50.pt; seeding the "
                              "floor with the pre-crash best prevents that.")
+    parser.add_argument("--init-from", default=None,
+                        help="checkpoint whose matching tensors are loaded AFTER building the model. "
+                             "Use this when the architecture is defined by a yaml (or differs from the "
+                             "checkpoint): passing a yaml to --weights builds a RANDOM model, which is "
+                             "exactly how the P2 and HR runs accidentally cold-started.")
+    parser.add_argument("--arch", choices=("yolo", "rtdetr"), default="yolo",
+                        help="model family to train. ultralytics dispatches RT-DETR through its "
+                             "own RTDETR class, not YOLO, so the loader must match the checkpoint")
     parser.add_argument("--dry-run", action="store_true")
     return parser
 
@@ -130,7 +139,7 @@ def training_config(args: argparse.Namespace) -> dict:
         raise ValueError("workers must be nonnegative; close-mosaic must be between zero and epochs")
     if not math.isfinite(args.warmup_epochs) or args.warmup_epochs < 0:
         raise ValueError("--warmup-epochs must be finite and nonnegative")
-    for name in ("scale", "mosaic", "mixup", "flipud", "erasing"):
+    for name in ("scale", "mosaic", "mixup", "flipud", "fliplr", "erasing"):
         if not 0 <= getattr(args, name) <= 1:
             raise ValueError(f"--{name} must be between zero and one")
     # degrees is an ANGLE, not a probability: ultralytics accepts 0-180
@@ -191,6 +200,7 @@ def training_config(args: argparse.Namespace) -> dict:
         "scale": args.scale,
         "fliplr": 0.5,
         "flipud": args.flipud,
+        "fliplr": args.fliplr,
         "erasing": args.erasing,
         "mosaic": args.mosaic,
         "mixup": args.mixup,
@@ -214,10 +224,28 @@ def main(argv: list[str] | None = None) -> int:
 
     # Keep heavyweight imports below the dry-run branch and main guard for
     # Windows worker spawning and configuration-only inspection.
-    from ultralytics import YOLO
     from ultralytics.utils.torch_utils import strip_optimizer
 
-    model = YOLO(config.pop("model"))
+    if args.arch == "rtdetr":
+        # RT-DETR checkpoints must go through the RTDETR class; YOLO() refuses them or
+        # mis-dispatches the head, which is why the family is an explicit argument.
+        from ultralytics import RTDETR as _Loader
+    else:
+        from ultralytics import YOLO as _Loader
+
+    model = _Loader(config.pop("model"))
+    if args.init_from:
+        # Partial transfer: the checkpoint and the model may share only some tensors (a different
+        # head, an extra neck level).  ultralytics loads what matches and reports the count, so the
+        # transfer rate is visible in the log instead of being assumed.
+        from pathlib import Path as _P
+        src = _P(args.init_from)
+        if not src.is_absolute():
+            src = _P(__file__).resolve().parent.parent / src
+        if not src.is_file():
+            raise SystemExit(f"--init-from not found: {src}")
+        model.load(str(src))
+        print(f"init-from: loaded matching tensors from {src}", flush=True)
     model.add_callback("on_model_save", save_best_map50)
 
     if args.map50_floor is not None:
