@@ -1,0 +1,8 @@
+{
+  "class": "drinkbottle",
+  "tag": "SC_drink",
+  "imgsz": 1024,
+  "orig": 0.5268624858121502,
+  "dense": 0.6279207307392681,
+  "predictions": 2093
+}
