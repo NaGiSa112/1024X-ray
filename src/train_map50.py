@@ -117,6 +117,9 @@ def build_parser() -> argparse.ArgumentParser:
                              "run restarts the internal best-tracker from scratch, which "
                              "would let a WORSE epoch overwrite best_map50.pt; seeding the "
                              "floor with the pre-crash best prevents that.")
+    parser.add_argument("--multi-scale", action="store_true",
+                        help="randomly rescale each batch by +-50%% during training; the classes here "
+                             "span 0.03-0.68 of the image side, so scale robustness is not free")
     parser.add_argument("--init-from", default=None,
                         help="checkpoint whose matching tensors are loaded AFTER building the model. "
                              "Use this when the architecture is defined by a yaml (or differs from the "
@@ -184,6 +187,7 @@ def training_config(args: argparse.Namespace) -> dict:
         "lrf": 0.01,
         "weight_decay": 0.0005,
         "cos_lr": True,
+        "multi_scale": bool(args.multi_scale),
         "warmup_epochs": args.warmup_epochs,
         "patience": 0,
         "amp": True,
